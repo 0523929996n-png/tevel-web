@@ -79,10 +79,8 @@
 [29974425,150,"Live: Jaecoo PWR","Harlequins Women v Loughborough Lightning Women (Kick-off 2.00pm). Coverage of the match from Allianz Stadium Twickenham"],
 [29974575,180,"Live: The Gallagher PREM","Harlequins v Northampton Saints (Kick-off 5.00pm). Coverage of the match from Allianz Stadium Twickenham. These two sides last met back in September at this ground in the Prem Rugby Cup as the hosts claimed a comfortable 29-14 victory. The visitors were leading 12-14 at half-time but Harlequins fought back in the second period with three unanswered tries to take the win"],
 [29974755,165,"Live: Ultimate Pool Taom Pro Cup","Coverage from day two of the event, which takes place at Players Pool and Snooker Lounge in Newcastle Under-Lyme"],
-[29974920,15,"The Rugby Breakdown","An inside look at the top rugby teams who grace the Gallagher PREM"],
-[29974935,15,"Inside the Game","A conversation with Crystal Palace manager Thomas Frank"],
-[29974950,60,"Test Cricket Highlights","Australia v New Zealand. Action from the third day of the Third Test in the four-match series from Melbourne Cricket Ground"],
-[29975010,480,"Live Test Cricket","Australia v New Zealand. Coverage of the fourth day of the Third Test in the four-match series from Melbourne Cricket Ground. The visitors will be hoping that they can claim their first Test series victory since a 1-0 win in 1986. That series saw the first two matches end in a draw before the Third and Final game was won by New Zealand thanks to an impressive eight-wicket victory in Auckland"],
+[29974920,60,"Test Cricket Highlights","Australia v New Zealand. Action from the third day of the Third Test in the four-match series from Melbourne Cricket Ground"],
+[29974980,510,"Live Test Cricket","Australia v New Zealand. Coverage of the fourth day of the Third Test in the four-match series from Melbourne Cricket Ground. The visitors will be hoping that they can claim their first Test series victory since a 1-0 win in 1986. That series saw the first two matches end in a draw before the Third and Final game was won by New Zealand thanks to an impressive eight-wicket victory in Auckland"],
 [29975490,30,"ILT20 Highlights","Action from the 2026 final"],
 [29975520,60,"International T20 Cricket Highlights","India v Sri Lanka. Action from the third and final T20 of the series from Maharashtra Cricket Association Stadium, Pune"],
 [29975580,60,"World Rally Raid Championship","Action from the United Arab Emirates"],
@@ -92,4 +90,9 @@
 [29975835,60,"Premier League Review","A look back at the best of the recent action from the top flight"],
 [29975895,30,"Ski Jumping World Cup","Action from the women's HS137 event in Oberstdorf, Germany"],
 [29975925,15,"The Monuments","A series exploring legendary winter sport venues and the cultural significance of these iconic stages"],
-[29975940,165,"Live: Ski Jumping World Cup","Coverage from the men's HS137 Four Hills event, which takes place in Oberstdorf, Germany"]]
+[29975940,165,"Live: Ski Jumping World Cup","Coverage from the men's HS137 Four Hills event, which takes place in Oberstdorf, Germany"],
+[29976105,15,"Premier League Reload","A whirlwind catch-up from the weekend's top-flight matches, featuring all the goals and major talking points"],
+[29976120,60,"International T20 Cricket Highlights","India v Sri Lanka. Action from the third and final T20 of the series from Maharashtra Cricket Association Stadium, Pune"],
+[29976180,180,"Live: Ultimate Pool Taom Pro Cup","Coverage from day three of the event, which takes place at Players Pool and Snooker Lounge in Newcastle Under-Lyme"],
+[29976360,60,"Test Cricket Highlights","Australia v New Zealand. Action from the fourth day of the Third Test in the four-match series from Melbourne Cricket Ground"],
+[29976420,510,"Live Test Cricket","Australia v New Zealand. Coverage of the fifth and final day of the Third Test in the four-match series from Melbourne Cricket Ground. The visitors have only ever won two Test series against their hosts, with both of those victories coming in back-to-back series in 1985 and 1986. New Zealand also came into this series in an awful run of form against Australia having won just one of their last 33 Test matches against their hosts"]]
