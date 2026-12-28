@@ -1,5 +1,5 @@
 // Pure logic: playlist parsing, countries, Hebrew names, recording addresses. No DOM here.
-import { ISRAEL, COUNTRY_NAMES, CATEGORY_NAMES, ISO } from './data.js';
+import { ISRAEL, COUNTRY_NAMES, CATEGORY_NAMES, ISO } from './data.js?v=2';
 
 const [ARAB, LATAM, EXYU, KURD, AFRICA, INTL] = ['x-arab', 'x-latam', 'x-exyu', 'x-kurd', 'x-africa', 'x-int'];
 const regions = { [ARAB]: ['ערוצים בערבית', '🌙'], [LATAM]: ['אמריקה הלטינית', '🌎'], [EXYU]: ['יוגוסלביה לשעבר', '🌍'], [KURD]: ['כורדיסטן', '☀️'], [AFRICA]: ['אפריקה', '🌍'], [INTL]: ['בינלאומי', '🌐'] };
@@ -148,7 +148,7 @@ function channel(e, url, ext, def, xt, cc, kc) {
   const ck = country + '\0' + group; if (!kc.has(ck)) kc.set(ck, categoryOf(group, country));
   const category = kc.get(ck), alt = cleanName(raw).trim(), he = country === 'IL' && !/[א-ת]/.test(alt) ? israeliChannel(alt) : null;
   const name = he?.name ?? alt;
-  return { name, alt, url, logo: attr('tvg-logo'), group, country, category: he && category === GENERAL ? he.category : category, kind, catchup: kind === 'live' ? catchup(e.attrs, def, url, sid, xt) : null, key: `${name}|${group}` };
+  return { name, alt, tvgId, url, logo: attr('tvg-logo'), group, country, category: he && category === GENERAL ? he.category : category, kind, catchup: kind === 'live' ? catchup(e.attrs, def, url, sid, xt) : null, key: `${name}|${group}` };
 }
 const int = v => /^\s*-?\d+\s*$/.test(v ?? '') ? parseInt(v, 10) : undefined;
 function catchup(a, def, url, sid, xt) {

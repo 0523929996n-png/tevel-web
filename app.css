@@ -47,7 +47,7 @@ h2{font-size:15px;font-weight:500;color:var(--dim);margin:22px 0 8px}
 .chip svg{width:18px;height:18px}
 .chip[aria-pressed=true]{background:var(--text);color:var(--ink)}
 
-.card{display:flex;align-items:center;gap:14px;width:100%;padding:8px;border-radius:16px;content-visibility:auto;contain-intrinsic-size:auto 72px}
+.card{display:flex;align-items:center;gap:14px;width:100%;padding:8px;border-radius:16px;content-visibility:auto;contain-intrinsic-size:auto 92px}
 .item{display:flex;align-items:center}
 .item .card{flex:1;min-width:0}
 .logo{position:relative;width:76px;height:56px;border-radius:12px;background:#2A3853;display:grid;place-items:center;overflow:hidden;flex:none;font-weight:700;font-size:19px;color:var(--dim)}
@@ -149,3 +149,26 @@ textarea{height:92px;resize:none;display:block}
 }
 @media (min-width:700px){.slots{grid-template-columns:repeat(6,1fr)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.spin{animation-duration:2.5s}}
+
+/* programme names */
+.card .now{margin-top:2px;font-size:14.5px;color:var(--dim)}
+.now .p{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{display:block;height:3px;border-radius:2px;background:var(--raised);margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.prog{background:var(--panel);border-radius:16px;padding:14px 16px;margin-top:14px}
+.prog b{font-weight:500;font-size:18px;line-height:1.3}
+.prog .when{color:var(--dim);font-size:14.5px;margin-top:2px}
+.prog .note{margin-top:8px}
+.prog .btn{margin-top:12px;min-height:46px}
+.shows{background:rgba(26,36,56,.7);border-radius:18px;overflow:hidden;margin-top:6px}
+.show{display:flex;gap:14px;width:100%;padding:13px 14px;align-items:flex-start}
+.show+.show{border-top:1px solid var(--line)}
+.show:active{opacity:.65}
+.show time{font-weight:500;font-size:15.5px;color:var(--dim);font-variant-numeric:tabular-nums;padding-top:1px;width:44px;flex:none}
+.show .b{flex:1;min-width:0}
+.show .t{display:block;font-weight:500;font-size:16.5px}
+.show .d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--dim);font-size:14px;margin-top:3px;line-height:1.45}
+.show svg{width:20px;height:20px;color:#50607F;margin-top:2px;transform:none}
+.show .onair{color:var(--live);font-size:12.5px;font-weight:500;padding-top:3px;flex:none}
+.show[aria-current=true]{background:var(--accent);color:var(--ink)}
+.show[aria-current=true] :is(time,.d,svg,.onair){color:#4A3000}

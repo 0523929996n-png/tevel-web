@@ -1,0 +1,30 @@
+name: עדכון לוח השידורים
+on:
+  schedule:
+    - cron: '23 3,11,19 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [tools/**, .github/workflows/guide.yml]
+permissions:
+  contents: write
+concurrency: guide
+jobs:
+  guide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and trim the guide
+        run: |
+          curl -fsSL --retry 4 --retry-delay 20 --max-time 300 -o "$RUNNER_TEMP/guide.xml.gz" https://epg.team/3.1.xml.gz
+          python3 tools/build_guide.py "$RUNNER_TEMP/guide.xml.gz"
+      - name: Publish
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add guide
+          git diff --cached --quiet && exit 0
+          git commit -qm 'עדכון לוח השידורים'
+          git pull -q --rebase origin main
+          git push -q

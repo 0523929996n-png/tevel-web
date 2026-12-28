@@ -1,5 +1,5 @@
-import * as L from './logic.js';
-import { ICONS } from './data.js';
+import * as L from './logic.js?v=2';
+import { ICONS } from './data.js?v=2';
 
 // ---- small helpers ----
 const $ = id => document.getElementById(id);
@@ -40,6 +40,34 @@ const files = {
   async put(id, v) { await (await caches.open('playlists')).put('/' + id, new Response(JSON.stringify(v))); },
   async remove(id) { try { await (await caches.open('playlists')).delete('/' + id); } catch { /* nothing kept */ } },
 };
+
+// ---- programme guide: small files prepared by the daily job, see tools/build_guide.py ----
+const guide = new Map(); // address -> { at, data }
+async function guideFile(path, maxAge) {
+  const g = guide.get(path); if (g && Date.now() - g.at < maxAge) return g.data;
+  const entry = { at: Date.now(), data: null }; guide.set(path, entry);
+  entry.data = fetch(`guide/${path}.json`, { cache: 'no-cache', signal: AbortSignal.timeout(20000) }).then(r => r.ok ? r.json() : null)
+    .catch(() => { guide.delete(path); return null; });
+  return entry.data;
+}
+const M = 60e3, starts = p => p[0] * M, ends = p => (p[0] + p[1]) * M;
+const during = (l, t) => l?.find(p => starts(p) <= t && t < ends(p));
+const hasGuide = c => c.kind === 'live' && /^[\w.-]+$/.test(c.tvgId ?? '');
+const span = p => h('bdi', { dir: 'ltr' }, `${clock(starts(p))}–${clock(ends(p))}`);
+/** Fills in what is on now, for the rows on screen. Rows are drawn first and never wait for this. */
+async function fillNow(root) {
+  const rows = [...root.querySelectorAll('.now')].filter(e => e.channel);
+  await Promise.all([...new Set(rows.map(e => e.channel.country || 'other'))].map(async cc => {
+    const data = await guideFile('now/' + cc, 30 * M);
+    for (const e of rows) if ((e.channel.country || 'other') === cc) {
+      const p = during(data?.[e.channel.tvgId], Date.now()); e.hidden = !p; if (!p) continue;
+      const bar = h('i'); bar.style.width = (Date.now() - starts(p)) / (ends(p) - starts(p)) * 100 + '%';
+      e.replaceChildren(h('span.p', null, bdi(p[2])), h('span.bar', { 'aria-hidden': 'true' }, bar));
+    }
+  }));
+}
+setInterval(() => { if (!document.hidden && !W) fillNow($('page')); }, M);
+
 class Problem extends Error {}
 async function get(url) {
   let r;
@@ -143,7 +171,8 @@ function paintFav(b, on) { b.setAttribute('aria-pressed', on); b.replaceChildren
 function favButton(c, cls = 'fav') { const b = h('button.' + cls, { 'aria-label': `מועדפים: ${c.name}` }); paintFav(b, favorites.includes(c.key)); b.onclick = () => toggleFav(c, b); return b; }
 function card(c, from) {
   const sub = c.catchup ? h('div.s', null, icon('history'), daysText(c.catchup.days) + ' לאחור') : c.kind === 'live' && from !== c.country && c.country ? h('div.s.plain', null, L.countryTitle(c.country)) : null;
-  return h('div.item', null, h('button.card', { onclick: () => watch(c) }, logo(c), h('div.b', null, h('div.t', null, bdi(c.name)), sub)), favButton(c));
+  const now = hasGuide(c) ? h('div.now', { hidden: true }) : null; if (now) now.channel = c;
+  return h('div.item', null, h('button.card', { onclick: () => watch(c) }, logo(c), h('div.b', null, h('div.t', null, bdi(c.name)), now, sub)), favButton(c));
 }
 /** Long lists are drawn as the user gets near their end. */
 let watcher;
@@ -155,6 +184,7 @@ function cards(items, from, headings) {
       box.append(card(items[i], from));
     }
     if (i < items.length) { const s = h('div'); s.style.height = '1px'; box.append(s); watcher.disconnect(); watcher.observe(s); }
+    fillNow(box);
   };
   watcher?.disconnect(); watcher = new IntersectionObserver(e => { if (e[0].isIntersecting) { e[0].target.remove(); more(); } }, { rootMargin: '1200px' });
   more(); return box;
@@ -288,14 +318,14 @@ const dayBack = n => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d
 const daysAgo = t => Math.round((midnight(Date.now()) - midnight(t)) / 864e5);
 const dayName = t => { const n = daysAgo(t); return n === 0 ? 'היום' : n === 1 ? 'אתמול' : new Date(t).toLocaleDateString('he', { weekday: 'long' }); };
 const oldest = c => Date.now() - c.catchup.days * 864e5 + 5 * 60e3;
-let W = null;
+let W = null, byHour = false;
 
 function watch(c) {
   if (W) return;
   history.replaceState({ ...history.state, y: scrollY }, ''); history.pushState({ ...view, watch: c.key }, '');
   recents = [c.key, ...recents.filter(k => k !== c.key)].slice(0, 15); store.set('recents', recents);
   const video = h('video', { controls: true, playsInline: true, autoplay: true, 'x-webkit-airplay': 'allow', preload: 'auto' });
-  W = { c, video, rec: null, day: 0, tries: 0, over: h('div.over', { hidden: true }), state: h('div.state'), jump: h('div'), archive: h('div') };
+  W = { c, video, rec: null, day: 0, tries: 0, over: h('div.over', { hidden: true }), state: h('div.state'), title: h('div.prog', { hidden: true }), guide: null, jump: h('div'), archive: h('div') };
   video.addEventListener('playing', () => { W.tries = 0; clearTimeout(W.timer); overlay(null); });
   video.addEventListener('waiting', () => { if (!video.paused) overlay('busy'); });
   video.addEventListener('canplay', () => { if (video.paused) overlay(null); });
@@ -303,9 +333,10 @@ function watch(c) {
   video.addEventListener('ended', () => { if (W.rec) at(W.rec.end); else if (c.kind === 'live') live(); });
   video.addEventListener('timeupdate', paintState);
   $('watch').replaceChildren(h('div.stage', null, h('div.screen', null, video, W.over)), h('div.info', null,
-    h('div.top', null, h('button.round', { 'aria-label': 'חזרה', onclick: () => history.back() }, icon('back')), h('div.b', null, h('h1', null, bdi(c.name)), W.state), favButton(c, 'round.fav')), W.jump, W.archive));
+    h('div.top', null, h('button.round', { 'aria-label': 'חזרה', onclick: () => history.back() }, icon('back')), h('div.b', null, h('h1', null, bdi(c.name)), W.state), favButton(c, 'round.fav')), W.title, W.jump, W.archive));
   $('watch').hidden = false; $('watch').scrollTop = 0; document.body.classList.add('locked'); $('page').inert = $('tabs').inert = true;
   live();
+  if (hasGuide(c)) { const mine = W; guideFile('ch/' + c.tvgId, 60 * M).then(l => { if (W === mine && l?.length) { W.guide = l; paint(); } }); }
 }
 function stop() {
   if (!W) return;
@@ -350,11 +381,18 @@ function jump(ms) {
 function paintState() {
   if (!W) return; const t = position(), text = W.rec ? `הקלטה · ${dayName(t)} ${clock(t)}` : W.c.kind === 'live' ? 'שידור חי' : 'וידאו לפי דרישה';
   if (W.shown !== text) { W.shown = text; W.state.className = W.rec ? 'state rec' : 'state'; W.state.replaceChildren(...[W.rec ? icon('history') : W.c.kind === 'live' ? h('i') : null].filter(Boolean), bdi(text)); }
+  const p = during(W.guide, t), id = p ? p[0] : 0;
+  if (W.prog !== id) {
+    W.prog = id; W.title.hidden = !p;
+    if (p) W.title.replaceChildren(h('b', null, bdi(p[2])), h('div.when', null, span(p)), p[3] ? h('p.note', null, bdi(p[3])) : '',
+      W.c.catchup && !W.rec && starts(p) >= oldest(W.c) ? h('button.btn', { onclick: () => at(starts(p)) }, icon('history'), 'מתחילת התוכנית') : '');
+    for (const b of W.archive.querySelectorAll('.show')) b.setAttribute('aria-current', String(b.time === id));
+  }
   const hour = W.rec ? new Date(t).setMinutes(0, 0, 0) : 0;
   if (W.hour !== hour) { W.hour = hour; for (const b of W.archive.querySelectorAll('.slot')) b.setAttribute('aria-pressed', b.time === hour); }
 }
 function paint() {
-  const c = W.c; W.shown = W.hour = null;
+  const c = W.c; W.shown = W.hour = W.prog = null;
   if (!c.catchup) { W.archive.replaceChildren(c.kind === 'live' ? h('p.note', { style: 'margin-top:22px' }, 'לערוץ הזה אין הקלטות אצל הספק.') : ''); return paintState(); }
   const j = (t, label, ms) => h('button', { 'aria-label': label, onclick: () => jump(ms) }, t, h('small', null, ms < 0 ? 'אחורה' : 'קדימה'));
   W.jump.replaceChildren(...(W.rec
@@ -371,8 +409,17 @@ function paint() {
     if (!time.value) return toast('בוחרים שעה'); const [a, b] = time.value.split(':'), t = new Date(day).setHours(a, b, 0, 0);
     if (t > Date.now() - 90e3) return toast('השעה הזאת עוד לא שודרה'); if (t < oldest(c)) return toast('ההקלטה הזאת כבר נמחקה אצל הספק'); at(t); $('watch').scrollTo({ top: 0, behavior: 'smooth' });
   } }, 'ניגון'));
+  // With a guide the day is a list of programmes; without one, or when asked for, it is a grid of hours.
+  const shows = (W.guide ?? []).filter(p => ends(p) > Math.max(day, oldest(c)) && starts(p) < new Date(day).setHours(24, 0, 0, 0) && starts(p) < Date.now() && (starts(p) >= day || day === days.at(-1)));
+  const list = h('div.shows', null, shows.map(p => {
+    const b = h('button.show', { onclick: () => { at(starts(p)); $('watch').scrollTo({ top: 0, behavior: 'smooth' }); } }, h('time', null, clock(starts(p))), h('span.b', null, h('span.t', null, bdi(p[2])), p[3] ? h('span.d', null, bdi(p[3])) : null), ends(p) > Date.now() ? h('span.onair', null, 'משודרת עכשיו') : icon('play'));
+    b.time = p[0]; return b;
+  }));
+  const named = shows.length > 0 && !byHour, late = shows.length > 0 && starts(shows[0]) - Math.max(day, oldest(c)) > 2 * HOUR;
+  const mode = shows.length ? h('button.btn', { style: 'margin-top:12px', onclick: () => { byHour = !byHour; paint(); } }, icon(named ? 'clock' : 'list'), named ? 'בחירה לפי שעה' : 'בחירה לפי תוכנית')
+    : W.guide ? h('p.note', { style: 'margin-top:12px' }, 'ליום הזה אין שמות תוכניות, אבל ההקלטות זמינות לפי שעה.') : null;
   const x = W.archive.querySelector('.chips')?.scrollLeft;
-  W.archive.replaceChildren(h('h2', null, icon('history'), 'צפייה לאחור'), h('p.note', null, `בוחרים יום ושעה. נשמרים ${daysText(c.catchup.days)} לאחור.`), h('div', { style: 'height:8px' }), chips, ...parts.flat(), exact);
+  W.archive.replaceChildren(h('h2', null, icon('history'), 'צפייה לאחור'), h('p.note', null, `${named ? 'בוחרים יום ותוכנית.' : 'בוחרים יום ושעה.'} נשמרים ${daysText(c.catchup.days)} לאחור.`), h('div', { style: 'height:8px' }), chips, ...(named ? [list, late ? h('p.note', { style: 'margin-top:10px' }, 'שעות מוקדמות יותר זמינות בבחירה לפי שעה.') : ''] : [mode && !shows.length ? mode : '', ...parts.flat()]), shows.length ? mode : '', exact);
   if (x !== undefined) chips.scrollLeft = x;
   paintState();
 }
