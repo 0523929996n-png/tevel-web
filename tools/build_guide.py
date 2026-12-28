@@ -43,7 +43,7 @@ def read(path, wanted):
             if e.tag == 'programme' and c in wanted:
                 a, b, title = minutes(e.get('start')), minutes(e.get('stop')), short(e.findtext('title'), 120)
                 if a and b and title and 0 < b - a <= 1440 and b > now - PAST and a < now + AHEAD:
-                    out.setdefault(c, []).append([a, b - a, title, short(e.findtext('desc'), 220)])
+                    out.setdefault(c, []).append([a, b - a, title, short(e.findtext('desc'), 700)])
             root.clear()
     return out
 

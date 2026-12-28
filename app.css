@@ -161,14 +161,15 @@ textarea{height:92px;resize:none;display:block}
 .prog .note{margin-top:8px}
 .prog .btn{margin-top:12px;min-height:46px}
 .shows{background:rgba(26,36,56,.7);border-radius:18px;overflow:hidden;margin-top:6px}
-.show{display:flex;gap:14px;width:100%;padding:13px 14px;align-items:flex-start}
 .show+.show{border-top:1px solid var(--line)}
-.show:active{opacity:.65}
+.show .go{display:flex;gap:14px;width:100%;padding:14px 14px 12px;align-items:flex-start}
+.show button:active{opacity:.65}
 .show time{font-weight:500;font-size:15.5px;color:var(--dim);font-variant-numeric:tabular-nums;padding-top:1px;width:44px;flex:none}
 .show .b{flex:1;min-width:0}
 .show .t{display:block;font-weight:500;font-size:16.5px}
-.show .d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--dim);font-size:14px;margin-top:3px;line-height:1.45}
-.show svg{width:20px;height:20px;color:#50607F;margin-top:2px;transform:none}
-.show .onair{color:var(--live);font-size:12.5px;font-weight:500;padding-top:3px;flex:none}
+.show svg{width:20px;height:20px;color:#7586A6;margin-top:2px}
+.show .onair{display:block;color:var(--live);font-size:13px;font-weight:500;margin-top:2px}
+.show .more{display:block;margin:-6px 0 4px;padding:8px 72px 10px 14px;min-height:40px;font-size:14.5px;font-weight:500;color:var(--accent)}
+.show .d{padding:0 72px 14px 16px;color:var(--dim);font-size:15px;line-height:1.5}
 .show[aria-current=true]{background:var(--accent);color:var(--ink)}
-.show[aria-current=true] :is(time,.d,svg,.onair){color:#4A3000}
+.show[aria-current=true] :is(time,.d,svg,.onair,.more){color:#4A3000}

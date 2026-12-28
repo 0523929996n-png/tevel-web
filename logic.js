@@ -1,5 +1,5 @@
 // Pure logic: playlist parsing, countries, Hebrew names, recording addresses. No DOM here.
-import { ISRAEL, COUNTRY_NAMES, CATEGORY_NAMES, ISO } from './data.js?v=2';
+import { ISRAEL, COUNTRY_NAMES, CATEGORY_NAMES, ISO } from './data.js?v=3';
 
 const [ARAB, LATAM, EXYU, KURD, AFRICA, INTL] = ['x-arab', 'x-latam', 'x-exyu', 'x-kurd', 'x-africa', 'x-int'];
 const regions = { [ARAB]: ['ערוצים בערבית', '🌙'], [LATAM]: ['אמריקה הלטינית', '🌎'], [EXYU]: ['יוגוסלביה לשעבר', '🌍'], [KURD]: ['כורדיסטן', '☀️'], [AFRICA]: ['אפריקה', '🌍'], [INTL]: ['בינלאומי', '🌐'] };

@@ -1,5 +1,5 @@
-import * as L from './logic.js?v=2';
-import { ICONS } from './data.js?v=2';
+import * as L from './logic.js?v=3';
+import { ICONS } from './data.js?v=3';
 
 // ---- small helpers ----
 const $ = id => document.getElementById(id);
@@ -412,7 +412,9 @@ function paint() {
   // With a guide the day is a list of programmes; without one, or when asked for, it is a grid of hours.
   const shows = (W.guide ?? []).filter(p => ends(p) > Math.max(day, oldest(c)) && starts(p) < new Date(day).setHours(24, 0, 0, 0) && starts(p) < Date.now() && (starts(p) >= day || day === days.at(-1)));
   const list = h('div.shows', null, shows.map(p => {
-    const b = h('button.show', { onclick: () => { at(starts(p)); $('watch').scrollTo({ top: 0, behavior: 'smooth' }); } }, h('time', null, clock(starts(p))), h('span.b', null, h('span.t', null, bdi(p[2])), p[3] ? h('span.d', null, bdi(p[3])) : null), ends(p) > Date.now() ? h('span.onair', null, 'משודרת עכשיו') : icon('play'));
+    const play = h('button.go', { onclick: () => { at(starts(p)); $('watch').scrollTo({ top: 0, behavior: 'smooth' }); } }, h('time', null, clock(starts(p))), h('span.b', null, h('span.t', null, bdi(p[2])), ends(p) > Date.now() ? h('span.onair', null, 'משודרת עכשיו') : null), icon('play'));
+    const b = h('div.show', null, play), text = p[3] && h('p.d', { hidden: true }, bdi(p[3]));
+    if (text) { const more = h('button.more', { 'aria-expanded': 'false', 'aria-label': `תקציר: ${p[2]}`, onclick: () => { text.hidden = !text.hidden; more.setAttribute('aria-expanded', String(!text.hidden)); more.textContent = text.hidden ? 'תקציר' : 'הסתרה'; } }, 'תקציר'); b.append(more, text); }
     b.time = p[0]; return b;
   }));
   const named = shows.length > 0 && !byHour, late = shows.length > 0 && starts(shows[0]) - Math.max(day, oldest(c)) > 2 * HOUR;
